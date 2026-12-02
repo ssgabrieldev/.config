@@ -28,7 +28,7 @@ require("edgy").setup({
     { ft = "help",            wo = wo, },
   },
   right = {
-    { ft = "codecompanion", wo = wo, filter = filter },
+    { ft = "codecompanion",            wo = wo, filter = filter },
     { ft = "codecompanion_chat_input", wo = wo, size = { height = 4 }, filter = filter },
   },
   options = {
@@ -264,12 +264,24 @@ vim.pack.add({
   "https://github.com/nvim-lualine/lualine.nvim",
 }, { confirm = vim.g.pack_add_confirm })
 
+local codecompanion_lualine = require("plugins.my.codecompanion-lualine")
+codecompanion_lualine:init()
+
 require("lualine").setup({
   options = {
-    -- theme = require("plugins.theme").lualine(),
     globalstatus = true,
     component_separators = { left = "", right = "" },
     section_separators = { left = "", right = "" },
+    refresh = {
+      refresh_time = 32
+    }
+  },
+  sections = {
+    lualine_x = {
+      'encoding',
+      'fileformat',
+      'filetype',
+      function() return codecompanion_lualine:update_status() end }
   }
 })
 
@@ -334,15 +346,6 @@ require("copilot").setup({
 require("codecompanion").setup({
   adapters = {
     http = {
-      gemini = function()
-        return require("codecompanion.adapters").extend("gemini", {
-          schema = {
-            model = {
-              default = "gemini-3.7-flash",
-            },
-          },
-        })
-      end,
       copilot = function()
         return require("codecompanion.adapters").extend("copilot", {
           schema = {
@@ -357,7 +360,7 @@ require("codecompanion").setup({
   },
   interactions = {
     chat = {
-      adapter = "copilot",
+      adapter = "copilot"
     },
     inline = {
       adapter = "copilot",
@@ -368,41 +371,7 @@ require("codecompanion").setup({
   },
   opts = {
     log_level = "DEBUG"
-  },
-  display = {
-    chat = {
-      input = {
-        layout = "split",
-        height = 4
-      }
-    }
   }
-})
-
-vim.api.nvim_create_autocmd("User", {
-  pattern = "CodeCompanionChatCreated",
-  callback = function(args)
-    local chat = require("codecompanion").buf_get_chat(args.data.bufnr)
-
-    chat:add_callback("on_submitted", function(chat, data)
-      vim.notify("Prompt started", "info", {
-        title = "Code Companion",
-      })
-    end)
-
-    chat:add_callback("on_completed", function(status, error)
-      if status == "error" then
-        vim.notify("Prompt error: " .. error, "error", {
-          title = "Code Companion",
-        })
-        return
-      end
-
-      vim.notify("Prompt response finished", "info", {
-        title = "Code Companion",
-      })
-    end)
-  end,
 })
 
 vim.keymap.set("n", "<leader>cc", "<cmd>CodeCompanionActions<cr>", {

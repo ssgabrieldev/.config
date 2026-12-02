@@ -103,8 +103,8 @@ vim.pack.add({
 
 require("markview").setup({
   preview = {
-    hybrid_modes = { "i", "n" },
-    linewise_hybrid_mode = true,
+    -- hybrid_modes = { "i", "n" },
+    -- linewise_hybrid_mode = true,
     filetypes = { "codecompanion", "markdown" },
     ignore_buftypes = { "nofile" },
     -- condition = function(buffer)
