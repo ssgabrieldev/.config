@@ -1,7 +1,7 @@
 local vim = vim
 local border_style = vim.g.border_style
 
--- LAYOUT
+-- **************** LAYOUT **************** --
 local wo = { winfixbuf = nil, winbar = false, winhighlight = "", signcolumn = "no", sidescrolloff = 0 }
 local filter = function(_, win)
   return vim.api.nvim_win_get_config(win).relative == ""
@@ -89,7 +89,7 @@ require("edgy").setup({
   }
 })
 
--- FILE TREE
+-- ***************** FILE TREE *************** --
 vim.pack.add({
   "https://github.com/nvim-tree/nvim-web-devicons",
   "https://github.com/nvim-tree/nvim-tree.lua"
@@ -117,13 +117,12 @@ vim.keymap.set("n", "<leader>ee", function()
   require("nvim-tree.api").tree.toggle()
 end, { desc = "Toggle NvimTree", silent = true })
 
--- NOTIFICATION
+-- ************** NOTIFICATION **************** --
 vim.pack.add({
   "https://github.com/rcarriga/nvim-notify",
 }, { confirm = vim.g.vim_pack_add_confirm })
 
 require("notify").setup({
-  -- max_width = 45,
   stages = "static",
   timeout = 5000,
   top_down = false,
@@ -144,7 +143,7 @@ vim.keymap.set("n", "<leader>nc", function()
   require("notify").dismiss()
 end, { desc = "Close notifications", silent = true })
 
--- TERMINAL
+-- ************** TERMINAL *************** --
 local lazygit = { term = nil, win = nil }
 
 vim.pack.add({
@@ -187,85 +186,50 @@ vim.keymap.set({ "n", "t" }, "<leader>tg", function()
   lazygit.win:toggle()
 end, { desc = "Toggle Lazy Git", silent = true })
 
--- vim.pack.add({
---   "https://github.com/akinsho/toggleterm.nvim",
--- }, { confirm = vim.g.vim_pack_add_force })
---
--- require("toggleterm").setup({
---   persist_size = false,
---   persist_mode = true,
---   shade_terminals = false,
---   winbar = {
---     enabled = false,
---     name_formatter = function(term)
---       local name = term.name
---       local tab_name = (term.display_name or name:match("^(.-);")) .. " [" .. term.id .. "]"
---       local win = vim.api.nvim_get_current_win()
---       local highlight = win == term.window and "%#NvimDapViewTabSelected#" or ""
---
---       return " " .. highlight .. "  " .. tab_name .. " "
---     end
---   },
---   float_opts = {
---     border = vim.g.border_style,
---     title_pos = "center",
---     winblend = 0,
---     width = function()
---       return vim.o.columns
---     end,
---     height = function()
---       return vim.o.lines
---     end,
---   },
--- })
---
--- vim.keymap.set({ "n", "t" }, "<leader>tt", function()
---   vim.cmd(vim.v.count .. "ToggleTerm direction=horizontal")
--- end, {
---   desc = "Toggle horizontal terminals",
---   silent = true
--- })
--- vim.keymap.set({ "n", "t" }, "<leader>tf", function()
---   vim.cmd(vim.v.count .. "ToggleTerm direction=float")
--- end, { desc = "Toggle float terminals", silent = true })
--- vim.keymap.set({ "n", "t" }, "<leader>tg", function()
---   local Terminal = require('toggleterm.terminal').Terminal
---
---   if lazygit == nil then
---     lazygit = Terminal:new({
---       cmd = "lg",
---       hidden = true,
---       display_name = "Lazy Git",
---       direction = "float",
---       close_on_exit = true
---     })
---   end
---
---   lazygit:toggle()
--- end, { desc = "Toggle Lazy Git", silent = true })
--- vim.keymap.set({ "n", "t" }, "<leader>tv", function()
---   local Terminal = require('toggleterm.terminal').Terminal
---
---   if vimongo == nil then
---     vimongo = Terminal:new({
---       cmd = "vmd",
---       hidden = true,
---       display_name = "Vi Mongo",
---       direction = "float",
---       close_on_exit = true
---     })
---   end
---
---   vimongo:toggle()
--- end, { desc = "Toggle Vi Mongo", silent = true })
-
--- STATUS LINE
+-- ************** STATUS LINE ************** --
 vim.pack.add({
   "https://github.com/nvim-lualine/lualine.nvim",
 }, { confirm = vim.g.pack_add_confirm })
 
-local codecompanion_lualine = require("plugins.my.codecompanion-lualine")
-codecompanion_lualine:init()
+local lualine_companion = require("lualine.component"):extend()
+lualine_companion.processing = false
+lualine_companion.spinner_index = 1
+lualine_companion.spinner_symbols = {
+  "·",
+  "•",
+  "●",
+}
+
+function lualine_companion:init(options)
+  lualine_companion.super.init(self, options)
+
+  local group = vim.api.nvim_create_augroup("CodeCompanionHooks", {})
+
+  vim.api.nvim_create_autocmd({ "User" }, {
+    pattern = "CodeCompanionRequest*",
+    group = group,
+    callback = function(request)
+      if request.match == "CodeCompanionRequestStarted" then
+        self.processing = true
+      elseif request.match == "CodeCompanionRequestFinished" then
+        self.processing = false
+      end
+    end,
+  })
+end
+
+function lualine_companion:update_status()
+  local label = "AI"
+
+  if self.processing then
+    self.spinner_index = (self.spinner_index % #lualine_companion.spinner_symbols) + 1
+    label = label .. " " .. lualine_companion.spinner_symbols[self.spinner_index]
+  end
+
+  return label
+end
+
+lualine_companion:init()
 
 require("lualine").setup({
   options = {
@@ -282,7 +246,8 @@ require("lualine").setup({
       'encoding',
       'fileformat',
       'filetype',
-      function() return codecompanion_lualine:update_status() end }
+      function() return lualine_companion:update_status() end
+    }
   }
 })
 
@@ -322,56 +287,35 @@ vim.keymap.set("n", "<leader>bL", "<Cmd>BufferLineCloseRight<CR>",
 vim.keymap.set("n", "<leader>bO", "<Cmd>BufferLineCloseOthers<CR>",
   { desc = "Close all other buffers", noremap = true, silent = true })
 
--- IA
+-- **************** AI **************** --
 vim.pack.add({
-  "https://github.com/zbirenbaum/copilot.lua",
   "https://github.com/nvim-lua/plenary.nvim",
   "https://github.com/olimorris/codecompanion.nvim",
   "https://github.com/rcarriga/nvim-notify",
 }, { confirm = vim.g.vim_pack_add_confirm })
 
-require("copilot").setup({
-  suggestion = {
-    auto_trigger = false,
-    enabled = true,
-    keymap = {
-      accept = "<leader>ca",
-      next = "<leader>cn",
-      prev = "<leader>cp",
-      dismiss = "<leader>cd",
-    }
-  },
-  panel = { enabled = false },
-})
-
+local copilot_model = {
+  name = "copilot",
+  model = "gpt-4.1"
+}
 require("codecompanion").setup({
-  adapters = {
-    http = {
-      copilot = function()
-        return require("codecompanion.adapters").extend("copilot", {
-          schema = {
-            model = {
-              -- default = "gpt-4o-mini",
-              default = "gpt-4.1",
-            },
-          },
-        })
-      end
+  display = {
+    chat = {
+      input = {
+        layout = "split"
+      }
     }
   },
   interactions = {
     chat = {
-      adapter = "copilot"
+      adapter = copilot_model
     },
     inline = {
-      adapter = "copilot",
+      adapter = copilot_model,
     },
     cmd = {
-      adapter = "copilot",
+      adapter = copilot_model,
     }
-  },
-  opts = {
-    log_level = "DEBUG"
   }
 })
 
@@ -380,7 +324,7 @@ vim.keymap.set("n", "<leader>cc", "<cmd>CodeCompanionActions<cr>", {
   silent = true
 })
 
--- DEBUGGER
+-- **************** DEBUGGER ************* --
 vim.pack.add({
   "https://github.com/mfussenegger/nvim-dap",
   "https://github.com/igorlfs/nvim-dap-view",
@@ -407,11 +351,9 @@ vim.fn.sign_define("DapBreakpointRejected", { text = "", texthl = "", linehl 
 
 for _, debugger in ipairs(js_debugger) do
   require("dap").adapters[debugger] = function(cb, config)
-    -- if config.preLaunchTask then
-    --   vim.fn.system(config.preLaunchTask)
-    --   -- Opcional: Adicionar um pequeno sleep se o container demorar alguns segundos para subir a porta 9229
-    --   -- vim.uv.sleep(2000)
-    -- end
+    if config.preLaunchTask then
+      vim.fn.system(config.preLaunchTask)
+    end
 
     local adap = {
       type = "server",
@@ -509,7 +451,7 @@ vim.keymap.set({ "n", "v" }, "<leader>dw", function()
   require("dap-view").add_expr()
 end, { desc = "Debugger add expression" })
 
--- Finder
+-- ************ Finder ***************** --
 vim.pack.add({
   "https://github.com/nvim-telescope/telescope.nvim",
   "https://github.com/nvim-lua/plenary.nvim",

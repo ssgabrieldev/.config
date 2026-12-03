@@ -63,7 +63,7 @@ require("blink.cmp").setup({
     },
   },
   sources = {
-    default = { "lsp", "path", "snippets", "buffer", "codecompanion" },
+    default = { "lsp", "path", "snippets", "buffer" },
     providers = {
       codecompanion = {
         name = "CodeCompanion",
