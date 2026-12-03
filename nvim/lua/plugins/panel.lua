@@ -273,7 +273,8 @@ require("lualine").setup({
     component_separators = { left = "", right = "" },
     section_separators = { left = "", right = "" },
     refresh = {
-      refresh_time = 32
+      refresh_time = 120,
+      statusline = 120
     }
   },
   sections = {
