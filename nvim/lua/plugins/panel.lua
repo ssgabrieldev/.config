@@ -11,6 +11,19 @@ vim.pack.add({
   "https://github.com/folke/edgy.nvim",
 }, { confirm = vim.g.vim_pack_add_confirm })
 
+local edgy_state = {
+  increase = 2,
+  left = {
+    size = math.floor(vim.o.columns * 0.3)
+  },
+  right = {
+    size = math.floor(vim.o.columns * 0.3)
+  },
+  bottom = {
+    size = math.floor(vim.o.lines * 0.4)
+  }
+}
+
 require("edgy").setup({
   animate = {
     enabled = false,
@@ -29,62 +42,42 @@ require("edgy").setup({
   },
   right = {
     { ft = "codecompanion",            wo = wo, filter = filter },
-    { ft = "codecompanion_chat_input", wo = wo, size = { height = 4 }, filter = filter },
+    { ft = "codecompanion_chat_input", wo = wo, size = { height = 8 }, filter = filter },
   },
   options = {
     left = {
       size = function()
-        local f = (20 * vim.o.columns) / 100
-        local i, _ = math.modf(f)
-        local min = 30
-
-        if i < min then
-          return min
-        end
-
-        return i
+        return edgy_state.left.size
       end
     },
     bottom = {
       size = function()
-        local f = (40 * vim.o.lines) / 100
-        local i, _ = math.modf(f)
-        local min = 15
-
-        if i < min then
-          return min
-        end
-
-        return i
+        return edgy_state.bottom.size
       end
     },
     right = {
       size = function()
-        local f = (21 * vim.o.columns) / 100
-        local i, _ = math.modf(f)
-        local min = 30
-
-        if i < min then
-          return min
-        end
-
-        return i
+        return edgy_state.right.size
       end
     },
     top = { size = 0 },
   },
   keys = {
     ["<a-l>"] = function(win)
-      win:resize("width", 2)
+      edgy_state[win.view.edgebar.pos].size = win.width + edgy_state.increase
+      win:resize("width", edgy_state.increase)
     end,
     ["<a-h>"] = function(win)
-      win:resize("width", -2)
+      edgy_state[win.view.edgebar.pos].size = win.width - edgy_state.increase
+      win:resize("width", -edgy_state.increase)
     end,
     ["<a-k>"] = function(win)
-      win:resize("height", 2)
+      edgy_state[win.view.edgebar.pos].size = win.height + edgy_state.increase
+      win:resize("height", edgy_state.increase)
     end,
     ["<a-j>"] = function(win)
-      win:resize("height", -2)
+      edgy_state[win.view.edgebar.pos].size = win.height - edgy_state.increase
+      win:resize("height", -edgy_state.increase)
     end,
   }
 })
@@ -319,8 +312,8 @@ require("codecompanion").setup({
   }
 })
 
-vim.keymap.set("n", "<leader>cc", "<cmd>CodeCompanionActions<cr>", {
-  desc = "Code Companion Actions",
+vim.keymap.set("n", "<leader>cc", "<cmd>CodeCompanionChat Toggle<cr>", {
+  desc = "Code Companion Toggle Chat",
   silent = true
 })
 
