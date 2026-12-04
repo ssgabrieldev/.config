@@ -2,17 +2,9 @@ local vim = vim
 local border_style = vim.g.border_style
 
 -- **************** LAYOUT **************** --
-local wo = { winfixbuf = nil, winbar = false, winhighlight = "", signcolumn = "no", sidescrolloff = 0 }
-local filter = function(_, win)
-  return vim.api.nvim_win_get_config(win).relative == ""
-end
-
-vim.pack.add({
-  "https://github.com/folke/edgy.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
 
 local edgy_state = {
-  increase = 2,
+  resizing_step = 2,
   left = {
     size = math.floor(vim.o.columns * 0.3)
   },
@@ -23,6 +15,33 @@ local edgy_state = {
     size = math.floor(vim.o.lines * 0.4)
   }
 }
+local wo = {
+  winfixbuf = true,
+  winbar = false,
+  sidescrolloff = 0
+}
+
+local filter = function(_, win)
+  return vim.api.nvim_win_get_config(win).relative == ""
+end
+
+local edgy_resize_vertical = function(win, step)
+  if (step < 0 and win.height > 0) or (step > 0 and win.height < vim.o.lines) then
+    edgy_state[win.view.edgebar.pos].size = win.height + step
+    win:resize("height", step)
+  end
+end
+
+local edgy_resize_horizontal = function(win, step)
+  if (step < 0 and win.width > 0) or (step > 0 and win.width < vim.o.columns) then
+    edgy_state[win.view.edgebar.pos].size = win.width + step
+    win:resize("width", step)
+  end
+end
+
+vim.pack.add({
+  "https://github.com/folke/edgy.nvim",
+}, { confirm = vim.g.vim_pack_add_confirm })
 
 require("edgy").setup({
   animate = {
@@ -64,20 +83,16 @@ require("edgy").setup({
   },
   keys = {
     ["<a-l>"] = function(win)
-      edgy_state[win.view.edgebar.pos].size = win.width + edgy_state.increase
-      win:resize("width", edgy_state.increase)
+      edgy_resize_horizontal(win, edgy_state.resizing_step)
     end,
     ["<a-h>"] = function(win)
-      edgy_state[win.view.edgebar.pos].size = win.width - edgy_state.increase
-      win:resize("width", -edgy_state.increase)
+      edgy_resize_horizontal(win, -edgy_state.resizing_step)
     end,
     ["<a-k>"] = function(win)
-      edgy_state[win.view.edgebar.pos].size = win.height + edgy_state.increase
-      win:resize("height", edgy_state.increase)
+      edgy_resize_vertical(win, edgy_state.resizing_step)
     end,
     ["<a-j>"] = function(win)
-      edgy_state[win.view.edgebar.pos].size = win.height - edgy_state.increase
-      win:resize("height", -edgy_state.increase)
+      edgy_resize_vertical(win, -edgy_state.resizing_step)
     end,
   }
 })
