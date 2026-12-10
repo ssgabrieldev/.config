@@ -39,10 +39,6 @@ local edgy_resize_horizontal = function(win, step)
   end
 end
 
-vim.pack.add({
-  "https://github.com/folke/edgy.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("edgy").setup({
   animate = {
     enabled = false,
@@ -98,11 +94,6 @@ require("edgy").setup({
 })
 
 -- ***************** FILE TREE *************** --
-vim.pack.add({
-  "https://github.com/nvim-tree/nvim-web-devicons",
-  "https://github.com/nvim-tree/nvim-tree.lua"
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("nvim-tree").setup({
   renderer = {
     indent_markers = {
@@ -126,10 +117,6 @@ vim.keymap.set("n", "<leader>ee", function()
 end, { desc = "Toggle NvimTree", silent = true })
 
 -- ************** NOTIFICATION **************** --
-vim.pack.add({
-  "https://github.com/rcarriga/nvim-notify",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("notify").setup({
   stages = "static",
   timeout = 5000,
@@ -154,9 +141,6 @@ end, { desc = "Close notifications", silent = true })
 -- ************** TERMINAL *************** --
 local lazygit = { term = nil, win = nil }
 
-vim.pack.add({
-  "https://github.com/ssgabrieldev/term.nvim",
-}, { confirm = vim.g.vim_pack_add_force })
 local term = require("term")
 
 term.setup({})
@@ -195,10 +179,6 @@ vim.keymap.set({ "n", "t" }, "<leader>tg", function()
 end, { desc = "Toggle Lazy Git", silent = true })
 
 -- ************** STATUS LINE ************** --
-vim.pack.add({
-  "https://github.com/nvim-lualine/lualine.nvim",
-}, { confirm = vim.g.pack_add_confirm })
-
 local lualine_companion = require("lualine.component"):extend()
 lualine_companion.processing = false
 lualine_companion.spinner_index = 1
@@ -227,14 +207,12 @@ function lualine_companion:init(options)
 end
 
 function lualine_companion:update_status()
-  local label = "AI"
-
   if self.processing then
     self.spinner_index = (self.spinner_index % #lualine_companion.spinner_symbols) + 1
-    label = label .. " " .. lualine_companion.spinner_symbols[self.spinner_index]
+    return "AI " .. lualine_companion.spinner_symbols[self.spinner_index]
   end
 
-  return label
+  return ""
 end
 
 lualine_companion:init()
@@ -258,10 +236,6 @@ require("lualine").setup({
     }
   }
 })
-
-vim.pack.add({
-  "https://github.com/akinsho/bufferline.nvim"
-}, { confirm = vim.g.vim_pack_add_confirm })
 
 require("bufferline").setup({
   options = {
@@ -296,12 +270,6 @@ vim.keymap.set("n", "<leader>bO", "<Cmd>BufferLineCloseOthers<CR>",
   { desc = "Close all other buffers", noremap = true, silent = true })
 
 -- **************** AI **************** --
-vim.pack.add({
-  "https://github.com/nvim-lua/plenary.nvim",
-  "https://github.com/olimorris/codecompanion.nvim",
-  "https://github.com/rcarriga/nvim-notify",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 local copilot_model = {
   name = "copilot",
   model = "gpt-4.1"
@@ -333,16 +301,6 @@ vim.keymap.set("n", "<leader>cc", "<cmd>CodeCompanionChat Toggle<cr>", {
 })
 
 -- **************** DEBUGGER ************* --
-vim.pack.add({
-  "https://github.com/mfussenegger/nvim-dap",
-  "https://github.com/igorlfs/nvim-dap-view",
-  "https://github.com/nvim-neotest/nvim-nio",
-  "https://github.com/nvim-telescope/telescope.nvim",
-  "https://github.com/nvim-telescope/telescope-dap.nvim",
-  "https://github.com/rcarriga/nvim-notify",
-  "https://github.com/nvim-tree/nvim-tree.lua",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 local js_debugger = { "pwa-chrome", "pwa-node" }
 local build_title = function(title, icon)
   return function(width)
@@ -460,14 +418,6 @@ vim.keymap.set({ "n", "v" }, "<leader>dw", function()
 end, { desc = "Debugger add expression" })
 
 -- ************ Finder ***************** --
-vim.pack.add({
-  "https://github.com/nvim-telescope/telescope.nvim",
-  "https://github.com/nvim-lua/plenary.nvim",
-  "https://github.com/nvim-telescope/telescope-dap.nvim",
-  "https://github.com/nvim-telescope/telescope-ui-select.nvim",
-  "https://github.com/nvim-telescope/telescope-live-grep-args.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("telescope").load_extension("ui-select")
 require("telescope").load_extension("live_grep_args")
 require("telescope").setup({

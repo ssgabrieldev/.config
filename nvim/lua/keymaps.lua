@@ -80,9 +80,9 @@ keymap_set({ "n" }, "<leader>ww", "<cmd>w<CR>", { silent = true, desc = "Write b
 keymap_set({ "n" }, "<leader>wa", "<cmd>wa<CR>", { silent = true, desc = "Write all buffers" })
 keymap_set({ "n" }, "<leader>so", "<cmd>source %<cr>", { silent = true, desc = "Source current file" })
 
--- PACK
+-- PLUGINS
 keymap_set({ "n" }, "<leader>PU", function()
-  vim.pack.update(nil, { force = false })
+  vim.cmd("Lazy update")
 end, { silent = true, desc = "Update plugins" })
 
 -- RESTART

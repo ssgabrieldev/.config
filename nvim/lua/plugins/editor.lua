@@ -1,10 +1,6 @@
 local vim = vim
 
 -- GIT
-vim.pack.add({
-  "https://github.com/lewis6991/gitsigns.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("gitsigns").setup({
   current_line_blame = true,
 })
@@ -19,15 +15,6 @@ vim.keymap.set("n", "<leader>gd", function()
 end, { desc = "Toggle Git Diff", silent = true })
 
 -- COMPLETION
-vim.pack.add({
-  "https://github.com/rafamadriz/friendly-snippets",
-  "https://github.com/saghen/blink.lib",
-  {
-    src = "https://github.com/saghen/blink.cmp",
-    version = "v1"
-  }
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("blink.cmp").setup({
   fuzzy = { implementation = "lua" },
   cmdline = {
@@ -82,10 +69,6 @@ require("blink.cmp").setup({
 })
 
 -- MINI MAP
-vim.pack.add({
-  "https://github.com/Isrothy/neominimap.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 vim.g.neominimap = {
   auto_enable = true,
   float = {
@@ -97,10 +80,6 @@ vim.keymap.set("n", "<leader>mm", "<CMD>Neominimap Toggle<CR>", { desc = "Mini M
 vim.keymap.set("n", "<leader>mf", "<CMD>Neominimap ToggleFocus<CR>", { desc = "Mini Map Toggle Focus" })
 
 -- MARK VIEW
-vim.pack.add({
-  "https://github.com/OXY2DEV/markview.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("markview").setup({
   preview = {
     -- hybrid_modes = { "i", "n" },
@@ -162,10 +141,6 @@ vim.keymap.set("n", "<leader>mv", "<cmd>Markview toggle<cr>", {
 })
 
 -- IDENT BLANKLINE
-vim.pack.add({
-  "https://github.com/lukas-reineke/indent-blankline.nvim"
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("ibl").setup({
   indent = {
     char = "▏"
@@ -173,10 +148,6 @@ require("ibl").setup({
 })
 
 -- TREE SITTER
-vim.pack.add({
-  "https://github.com/nvim-treesitter/nvim-treesitter",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("nvim-treesitter").setup({
   install_dir = vim.fn.stdpath("data") .. "/site",
   highlight = {
@@ -192,12 +163,6 @@ require("nvim-treesitter").setup({
 })
 
 -- LSP
-vim.pack.add({
-  "https://github.com/williamboman/mason.nvim",
-  "https://github.com/neovim/nvim-lspconfig",
-  "https://github.com/williamboman/mason-lspconfig.nvim",
-}, { confirm = vim.g.vim_pack_add_confirm })
-
 require("mason").setup({ ui = { border = vim.g.border_style } })
 require("mason-lspconfig").setup({ automatic_enable = true })
 
