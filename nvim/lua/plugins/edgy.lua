@@ -5,10 +5,10 @@ return {
     local edgy_state = {
       resizing_step = 2,
       left = {
-        size = math.floor(vim.o.columns * 0.3)
+        size = math.floor(vim.o.columns * 0.25)
       },
       right = {
-        size = math.floor(vim.o.columns * 0.3)
+        size = math.floor(vim.o.columns * 0.25)
       },
       bottom = {
         size = math.floor(vim.o.lines * 0.4)
