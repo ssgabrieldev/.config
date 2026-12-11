@@ -4,8 +4,8 @@ return {
   config = function()
     require("markview").setup({
       preview = {
-        filetypes = { "codecompanion", "markdown" },
-        ignore_buftypes = { "nofile" },
+        filetypes = { "markdown", "codecompanion", "codecompanion_chat_input" },
+        ignore_buftypes = {},
       },
       markdown = {
         headings = {

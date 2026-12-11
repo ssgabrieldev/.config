@@ -5,6 +5,7 @@ return {
     "nvim-lua/plenary.nvim",
     "rcarriga/nvim-notify",
     "saghen/blink.cmp",
+    "OXY2DEV/markview.nvim",
   },
   config = function()
     local copilot_model = {
